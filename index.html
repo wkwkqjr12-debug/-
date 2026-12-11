@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2026. 무안지회 송년의 밤 - 행운권</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #FAFAFA;
+      --card-bg: #FFFFFF;
+      --text-main: #262626;
+      --text-sub: #8E8E8E;
+      --border-color: #DBDBDB;
+      --ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --ig-blue: #0095F6;
+      --soft-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .story-ring {
+      display: inline-block;
+      padding: 3px;
+      border-radius: 50%;
+      background: var(--ig-gradient);
+      margin-bottom: 10px;
+    }
+    .story-inner {
+      background: #fff;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 2px solid #fff;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .header p {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--soft-shadow);
+      border: 1px solid rgba(0,0,0,0.03);
+      transition: transform 0.2s ease;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background-color: #FAFAFA;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s;
+    }
+    select:focus, input:focus {
+      background-color: #FFFFFF;
+      border-color: #A8A8A8;
+      box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.1);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--ig-gradient);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(220, 39, 67, 0.25);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    .ticket-box {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .badge-user {
+      display: inline-block;
+      background: #F2F2F2;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    .my-number-label {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .my-number {
+      font-size: 64px;
+      font-weight: 900;
+      background: var(--ig-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      margin: 8px 0 16px;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #E1306C;
+      background: #FFF0F5;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      background-color: #E1306C;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+
+    .live-board-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .latest-draw-box {
+      background: #FAFAFA;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid #EFEFEF;
+      margin-bottom: 14px;
+    }
+    .latest-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .latest-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: #EFEFEF;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .winner-banner {
+      background: var(--ig-gradient);
+      color: white;
+      text-align: center;
+      padding: 28px 20px;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(220, 39, 67, 0.35);
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .winner-banner h2 { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+    .winner-banner p { font-size: 15px; opacity: 0.95; line-height: 1.5; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="story-ring">
+      <div class="story-inner">🎉</div>
+    </div>
+    <h1>2026. 무안지회 송년의 밤</h1>
+    <p>행운권 추첨 및 실시간 당첨 확인</p>
+  </div>
+
+  <!-- 1단계: 이름 입력 및 번호 뽑기 화면 -->
+  <div id="registerView" class="card">
+    <div class="form-group">
+      <label for="nicknameSelect">나를 표현하는 행운의 수식어</label>
+      <select id="nicknameSelect">
+        <option value="행운의">🍀 행운의</option>
+        <option value="사랑스러운">💖 사랑스러운</option>
+        <option value="예쁜">🌸 예쁜</option>
+        <option value="멋진">😎 멋진</option>
+        <option value="빛나는">✨ 빛나는</option>
+        <option value="유쾌한">😄 유쾌한</option>
+        <option value="따뜻한">☀️ 따뜻한</option>
+        <option value="설레는">💓 설레는</option>
+        <option value="당당한">👑 당당한</option>
+        <option value="지혜로운">🦉 지혜로운</option>
+        <option value="든든한">💪 든든한</option>
+        <option value="화려한">🎆 화려한</option>
+        <option value="상큼한">🍋 상큼한</option>
+        <option value="다정한">🌷 다정한</option>
+        <option value="열정적인">🔥 열정적인</option>
+        <option value="우아한">🦢 우아한</option>
+        <option value="기분좋은">🎵 기분좋은</option>
+        <option value="눈부신">💎 눈부신</option>
+        <option value="활기찬">⚡ 활기찬</option>
+        <option value="축복받은">🎁 축복받은</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="userNameInput">성함 (본명 입력)</label>
+      <input type="text" id="userNameInput" placeholder="예: 홍길동" autocomplete="off">
+    </div>
+
+    <button id="drawTicketBtn" class="btn-primary" onclick="requestTicket()">
+      내 행운권 번호 뽑기 ✨
+    </button>
+  </div>
+
+  <!-- 2단계: 번호 발급 후 실시간 추첨 대기 화면 -->
+  <div id="waitingView" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+    
+    <!-- 당첨 시 나타나는 축하 배너 -->
+    <div id="winnerCelebration" class="winner-banner hidden">
+      <div style="font-size: 42px; margin-bottom: 8px;">🎊🏆🎊</div>
+      <h2>축하합니다! 당첨되셨습니다!</h2>
+      <p id="winnerCelebrationText"></p>
+    </div>
+
+    <!-- 내 행운권 카드 -->
+    <div class="card ticket-box">
+      <div class="badge-user" id="displayUserBadge">행운의 홍길동 님</div>
+      <div class="my-number-label">나의 고유 행운권 번호</div>
+      <div class="my-number" id="displayMyNumber">--</div>
+      <div class="live-indicator" id="statusIndicator">
+        <span class="dot"></span>
+        <span>메인 추첨기와 실시간 연동 중...</span>
+      </div>
+    </div>
+
+    <!-- 메인 추첨기 실시간 현황 카드 -->
+    <div class="card">
+      <div class="live-board-title">
+        <span>📡 실시간 추첨 현황</span>
+        <span style="font-size: 11px; color: var(--text-sub); font-weight: 500;">3초마다 자동 동기화</span>
+      </div>
+      <div class="latest-draw-box">
+        <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 4px;">방금 뽑힌 번호</div>
+        <div class="latest-num" id="liveLatestNum">추첨 대기 중</div>
+        <div class="latest-desc" id="liveLatestWinner">진행자가 번호를 추첨하면 즉시 표시됩니다</div>
+      </div>
+      <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 8px;">지금까지 당첨된 번호</div>
+      <div class="history-chips" id="liveHistoryChips">
+        <span style="font-size: 12px; color: #AEAEAE;">아직 추첨된 번호가 없습니다.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ⚠️ 여기에 1단계에서 배포한 구글 앱스 스크립트 웹 앱 URL을 입력하세요! (끝이 /exec 로 끝나야 함)
+  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbymZXffjTKM1YNhYhGeRDzDhdUs2YgsoehmX0FwN-2av--vcmFJKGkXROg_fypXxA_4/exec";
+
+  let myTicket = null;
+  let pollingInterval = null;
+  let hasCelebrated = false;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('muan2026_ticket');
+    if (saved) {
+      myTicket = JSON.parse(saved);
+      switchToWaitingView();
+    }
+  });
+
+  // 행운권 번호 발급 요청 (CORS 우회 및 리다이렉트 처리 적용)
+  async function requestTicket() {
+    const nickname = document.getElementById('nicknameSelect').value;
+    const name = document.getElementById('userNameInput').value.trim();
+    const cleanUrl = GAS_WEB_APP_URL.trim();
+
+    if (!name) {
+      alert('성함을 입력해 주세요!');
+      document.getElementById('userNameInput').focus();
+      return;
+    }
+
+    if (!cleanUrl.startsWith("https://script.google.com/")) {
+      alert('URL 형식 오류: https://script.google.com/.../exec 주소를 정확히 입력했는지 확인해 주세요.');
+      return;
+    }
+
+    const btn = document.getElementById('drawTicketBtn');
+    btn.disabled = true;
+    btn.innerText = '행운의 번호를 배정하는 중... 🎲';
+
+    try {
+      // 구글 앱스 스크립트 CORS preflight(OPTIONS) 우회를 위해 text/plain 헤더와 redirect: 'follow' 사용
+      const response = await fetch(cleanUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          action: 'issueTicket',
+          nickname: nickname,
+          name: name
+        })
+      });
+
+      const textResult = await response.text();
+      let result;
+      try {
+        result = JSON.parse(textResult);
+      } catch (parseErr) {
+        // HTML 로그인 페이지 등이 반환된 경우 (배포 권한이 '모든 사용자'가 아닐 때)
+        throw new Error("구글 앱스 스크립트 배포 권한을 '모든 사용자'로 설정했는지 확인해 주세요.");
+      }
+
+      if (result.success) {
+        myTicket = {
+          number: result.number,
+          nickname: result.nickname,
+          name: result.name
+        };
+        localStorage.setItem('muan2026_ticket', JSON.stringify(myTicket));
+        switchToWaitingView();
+      } else {
+        alert(result.message || '번호 발급에 실패했습니다.');
+        btn.disabled = false;
+        btn.innerText = '내 행운권 번호 뽑기 ✨';
+      }
+    } catch (error) {
+      console.error(error);
+      alert('통신 오류 상세: ' + error.message);
+      btn.disabled = false;
+      btn.innerText = '내 행운권 번호 뽑기 ✨';
+    }
+  }
+
+  function switchToWaitingView() {
+    document.getElementById('registerView').classList.add('hidden');
+    document.getElementById('waitingView').classList.remove('hidden');
+
+    document.getElementById('displayUserBadge').innerText = `${myTicket.nickname} ${myTicket.name} 님`;
+    document.getElementById('displayMyNumber').innerText = `${myTicket.number}번`;
+
+    fetchLiveStatus();
+    pollingInterval = setInterval(fetchLiveStatus, 3000);
+  }
+
+  async function fetchLiveStatus() {
+    const cleanUrl = GAS_WEB_APP_URL.trim();
+    try {
+      const response = await fetch(`${cleanUrl}?action=getStatus`, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      const data = await response.json();
+
+      if (data.latestWinner) {
+        document.getElementById('liveLatestNum').innerText = `${data.latestWinner.number}번`;
+        document.getElementById('liveLatestWinner').innerText = 
+          `${data.latestWinner.nickname} ${data.latestWinner.name} 님 당첨!`;
+      }
+
+      if (data.winners && data.winners.length > 0) {
+        const chipsContainer = document.getElementById('liveHistoryChips');
+        chipsContainer.innerHTML = data.winners
+          .map(w => `<span class="chip">${w.number}번 (${w.name})</span>`)
+          .join('');
+
+        const isMyNumberDrawn = data.winners.some(w => Number(w.number) === Number(myTicket.number));
+        if (isMyNumberDrawn) {
+          triggerCelebration();
+        }
+      }
+    } catch (e) {
+      console.log('실시간 동기화 대기 중...', e);
+    }
+  }
+
+  function triggerCelebration() {
+    if (hasCelebrated) return;
+    hasCelebrated = true;
+
+    const banner = document.getElementById('winnerCelebration');
+    const text = document.getElementById('winnerCelebrationText');
+    text.innerHTML = `<strong>${myTicket.nickname} ${myTicket.name}</strong>님의<br>행운번호 <strong>[${myTicket.number}번]</strong>이 호명되었습니다!<br>무대 앞으로 나와주세요!`;
+    banner.classList.remove('hidden');
+
+    const indicator = document.getElementById('statusIndicator');
+    indicator.innerHTML = `🎉 행운권 당첨 완료! 축하드립니다!`;
+    indicator.style.background = '#E8F5E9';
+    indicator.style.color = '#2E7D32';
+
+    confetti({
+      particleCount: 120,
+      spread: 80,
+      origin: { y: 0.6 }
+    });
+  }
+</script>
+</body>
+</html>
